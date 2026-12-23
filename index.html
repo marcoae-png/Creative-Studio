@@ -510,6 +510,10 @@ f.addEventListener('submit',async e=>{
     f.reset();s.textContent='Danke! Deine Anfrage ist angekommen. Ich melde mich bei dir.';
   }catch(err){
     s.innerHTML='Das hat leider nicht geklappt. Schreib mir bitte an <a href="mailto:marco.aebersold@bluewin.ch">marco.aebersold@bluewin.ch</a>.';
+    const grund=document.createElement('small');
+    grund.style.cssText='display:block;margin-top:8px;font-weight:400;color:#64748b';
+    grund.textContent='Grund: '+((err&&err.message)||'unbekannt');
+    s.append(grund);
   }
   b.disabled=false;
 });
