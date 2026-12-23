@@ -502,18 +502,16 @@ let off=0,last=scrollY;
 const f=document.getElementById('anfrage'),s=f.querySelector('.status'),b=f.querySelector('button');
 f.addEventListener('submit',async e=>{
   e.preventDefault();
-  b.disabled=true;s.textContent='Wird gesendet …';
+  b.disabled=true;s.textContent='Wird gesendet … Das kann bis zu einer Minute dauern.';
   try{
-    const r=await fetch(f.action.replace('formsubmit.co/','formsubmit.co/ajax/'),{signal:AbortSignal.timeout(15000),method:'POST',headers:{Accept:'application/json'},body:new FormData(f)});
+    const r=await fetch(f.action.replace('formsubmit.co/','formsubmit.co/ajax/'),{signal:AbortSignal.timeout(90000),method:'POST',headers:{Accept:'application/json'},body:new FormData(f)});
     const d=await r.json();
     if(!r.ok||String(d.success)!=='true')throw new Error(d.message);
     f.reset();s.textContent='Danke! Deine Anfrage ist angekommen. Ich melde mich bei dir.';
   }catch(err){
-    s.innerHTML='Das hat leider nicht geklappt. Schreib mir bitte an <a href="mailto:marco.aebersold@bluewin.ch">marco.aebersold@bluewin.ch</a>.';
-    const grund=document.createElement('small');
-    grund.style.cssText='display:block;margin-top:8px;font-weight:400;color:#64748b';
-    grund.textContent='Grund: '+((err&&err.message)||'unbekannt');
-    s.append(grund);
+    s.innerHTML=err.name==='TimeoutError'
+      ?'Der Versand dauert ungewöhnlich lange. Deine Anfrage ist vielleicht trotzdem angekommen. Wenn du nichts von mir hörst, schreib an <a href="mailto:marco.aebersold@bluewin.ch">marco.aebersold@bluewin.ch</a>.'
+      :'Das hat leider nicht geklappt. Schreib mir bitte an <a href="mailto:marco.aebersold@bluewin.ch">marco.aebersold@bluewin.ch</a>.';
   }
   b.disabled=false;
 });
