@@ -71,6 +71,33 @@ footer{text-align:center;font-size:.85rem;padding:24px;color:#4b5266}
 @keyframes whyCardPop{from{opacity:.45;transform:translateY(22px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(prefers-reduced-motion:reduce){.why.sequence-start{animation:none!important}.why .fall-letter{opacity:1;transform:none;filter:none}.why .typing::after{display:none}}
 
+
+/* Creative-Studio-Show: sichtbar und zuverlässig beim Scrollen starten */
+.why{transform-origin:50% 50%;will-change:transform}
+.why.show-start{animation:csShake .72s cubic-bezier(.36,.07,.19,.97) both,whyGradient 12s ease-in-out infinite}
+@keyframes csShake{
+  0%,100%{transform:translateX(0) rotate(0)}
+  12%{transform:translateX(-12px) rotate(-1.2deg)}
+  24%{transform:translateX(11px) rotate(1.1deg)}
+  36%{transform:translateX(-9px) rotate(-.9deg)}
+  48%{transform:translateX(8px) rotate(.8deg)}
+  60%{transform:translateX(-5px) rotate(-.5deg)}
+  72%{transform:translateX(4px) rotate(.35deg)}
+  84%{transform:translateX(-2px) rotate(-.2deg)}
+}
+.why .cs-letter{display:inline-block;opacity:0;transform:translateY(-115px) rotate(var(--tilt,-12deg));animation:csLetterDrop .72s cubic-bezier(.18,.85,.28,1.25) forwards;animation-delay:var(--delay,0ms)}
+@keyframes csLetterDrop{0%{opacity:0;transform:translateY(-115px) rotate(var(--tilt,-12deg)) scale(1.2)}72%{opacity:1;transform:translateY(8px) rotate(4deg) scale(1.04)}100%{opacity:1;transform:translateY(0) rotate(0) scale(1)}}
+.why .cs-space{display:inline-block;width:.28em}
+.why .cs-typed{visibility:hidden}
+.why .cs-typed.cs-typing{visibility:visible}
+.why .cs-cursor{display:inline-block;width:2px;height:1em;margin-left:3px;vertical-align:-.12em;background:currentColor;animation:csBlink .7s steps(2,end) infinite}
+@keyframes csBlink{50%{opacity:0}}
+.why .why-card{opacity:0;transform:translateY(35px) scale(.94)}
+.why.cs-done .why-card{animation:csCardIn .7s cubic-bezier(.2,.8,.2,1) forwards}
+.why.cs-done .why-card:nth-child(2){animation-delay:.22s}
+@keyframes csCardIn{to{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){.why.show-start,.why .cs-letter,.why .cs-cursor,.why.cs-done .why-card{animation:none!important}.why .cs-letter{opacity:1;transform:none}.why .cs-typed{visibility:visible}.why .why-card{opacity:1;transform:none}}
+
 </style><style id="fx-css">
 html,body{overflow-x:clip}
 header.wrap{position:relative;max-width:none;padding-bottom:310px}
@@ -505,5 +532,82 @@ function openLegalWindow(id){
 </body></html>`);
   popup.document.close();
 }
+</script>
+<script>
+
+// Creative Studio: Kachel schüttelt sich, Überschrift fällt herein,
+// danach wird der Erklärungstext sichtbar getippt.
+(function(){
+  const tile=document.querySelector('.why');
+  if(!tile || tile.dataset.csAnimationReady) return;
+  tile.dataset.csAnimationReady='1';
+
+  const title=tile.querySelector('#why-title');
+  const intro=tile.querySelector('.why-intro');
+  const cards=[...tile.querySelectorAll('.why-card')];
+  const ending=tile.querySelector('.why-end');
+  if(!title || !intro) return;
+
+  const originalTitle=title.textContent.trim();
+  const originalIntro=intro.textContent.trim();
+  const originalEnding=ending ? ending.textContent.trim() : '';
+
+  function fallingLetters(el, text, startDelay){
+    el.textContent='';
+    [...text].forEach((ch,i)=>{
+      if(ch===' '){const sp=document.createElement('span');sp.className='cs-space';sp.textContent=' ';el.appendChild(sp);return;}
+      const span=document.createElement('span');
+      span.className='cs-letter';
+      span.textContent=ch;
+      span.style.setProperty('--delay',(startDelay+i*48)+'ms');
+      span.style.setProperty('--tilt',((i%2?1:-1)*(8+(i%5)*3))+'deg');
+      el.appendChild(span);
+    });
+    return startDelay+text.length*48+800;
+  }
+
+  function typeText(el,text,delay){
+    el.textContent='';
+    el.classList.add('cs-typed','cs-typing');
+    const cursor=document.createElement('span');
+    cursor.className='cs-cursor';
+    cursor.setAttribute('aria-hidden','true');
+    el.appendChild(cursor);
+    let i=0;
+    const tick=()=>{
+      if(i<text.length){
+        cursor.before(document.createTextNode(text[i++]));
+        window.setTimeout(tick, text[i-1]==='.'?230: text[i-1]===','?150:22);
+      }else{
+        window.setTimeout(()=>cursor.remove(),900);
+      }
+    };
+    window.setTimeout(tick,delay);
+  }
+
+  let started=false;
+  function play(){
+    if(started)return;
+    started=true;
+    tile.classList.add('show-start');
+    const titleEnd=fallingLetters(title,originalTitle,420);
+    typeText(intro,originalIntro,titleEnd+150);
+    if(ending) typeText(ending,originalEnding,titleEnd+150+originalIntro.length*25+500);
+    const cardsAt=titleEnd+150+originalIntro.length*25+originalEnding.length*25+700;
+    window.setTimeout(()=>tile.classList.add('cs-done'),cardsAt);
+  }
+
+  if('IntersectionObserver' in window){
+    const observer=new IntersectionObserver(entries=>{
+      if(entries.some(e=>e.isIntersecting)){
+        play();observer.disconnect();
+      }
+    },{threshold:0.18});
+    observer.observe(tile);
+  }else{
+    window.addEventListener('load',()=>window.setTimeout(play,500),{once:true});
+  }
+})();
+
 </script>
 </body></html>
