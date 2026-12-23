@@ -105,6 +105,22 @@ footer{text-align:center;font-size:.85rem;padding:24px;color:#4b5266}
 .why:not(.cs-done) .why-card{animation:none}
 .why .cs-rest{visibility:hidden}
 .why .cs-cursor{margin:0 -2px 0 0}
+
+/* Mobile: rechtliche Informationen direkt und angenehm lesbar anzeigen */
+@media(max-width:760px){
+  .legal{padding:22px 12px 30px;scroll-margin-top:14px}
+  .legal-inner{max-width:100%;padding:25px 20px;border-radius:18px;box-shadow:0 10px 28px #182b4a10}
+  .legal .legal-kicker{font-size:.72rem;letter-spacing:.13em;margin-bottom:8px}
+  .legal h2{font-size:1.75rem;line-height:1.18;margin-bottom:10px}
+  .legal h3{font-size:1rem;line-height:1.35;margin:23px 0 7px}
+  .legal p{font-size:1rem;line-height:1.72;margin-bottom:14px;overflow-wrap:anywhere;word-break:normal}
+  .legal a{overflow-wrap:anywhere;word-break:break-word}
+  .legal-updated{font-size:.82rem!important}
+  footer{padding:22px 14px calc(24px + env(safe-area-inset-bottom));line-height:1.8}
+  .legal-nav{gap:14px;margin-top:12px}
+  .legal-nav button{font-size:1rem;padding:9px 12px;min-height:44px}
+  .legal-close{display:block;width:100%;margin:0 0 18px;padding:12px 16px;border:0;border-radius:10px;background:#1d4ed8;color:white;font:600 15px system-ui}
+}
 </style><style id="fx-css">
 html,body{overflow-x:clip}
 header.wrap{position:relative;max-width:none;padding-bottom:310px}
@@ -523,6 +539,12 @@ f.addEventListener('submit',async e=>{
 function openLegalWindow(id){
   const section=document.getElementById(id);
   if(!section)return;
+  if(window.matchMedia('(max-width: 760px)').matches){
+    ['datenschutz','impressum'].forEach(key=>{const el=document.getElementById(key);if(el)el.style.display=key===id?'block':'none';});
+    if(!section.querySelector('.legal-close')){const close=document.createElement('button');close.type='button';close.className='legal-close';close.textContent='← Zurück zur Website';close.addEventListener('click',()=>{section.style.display='none';document.querySelector('footer').scrollIntoView({behavior:'smooth',block:'center'});});section.querySelector('.legal-inner').prepend(close);}
+    section.scrollIntoView({behavior:'smooth',block:'start'});
+    return;
+  }
   const popup=window.open('', 'creativeStudio_'+id, 'popup=yes,width=760,height=820,resizable=yes,scrollbars=yes');
   if(!popup){alert('Das separate Fenster wurde vom Browser blockiert. Bitte Pop-ups für diese Website erlauben.');return;}
   const title=id==='datenschutz'?'Datenschutzerklärung':'Impressum';
